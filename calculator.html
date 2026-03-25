@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор стоимости фотосессии</title>
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --bg-accent: #eef0f7;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fc;
+      --card: #fafbfe;
+      --border: rgba(30, 32, 52, 0.08);
+      --border-input: rgba(30, 32, 52, 0.12);
+      --text: #1a1c2e;
+      --text-muted: #5c6077;
+      --title: #3d3a6b;
+      --accent: #5b52e8;
+      --accent-hover: #4a42d4;
+      --accent-soft: #edeafd;
+      --accent-tint: #f3f1ff;
+      --shadow-sm: 0 2px 8px rgba(24, 26, 48, 0.06);
+      --shadow-md: 0 8px 28px rgba(24, 26, 48, 0.08);
+      --shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 18px 40px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 10% -6%, rgba(91, 82, 232, 0.1), transparent 55%),
+        radial-gradient(720px 440px at 95% 4%, rgba(124, 108, 232, 0.08), transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-accent) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .back:hover {
+      color: var(--accent);
+      background: rgba(91, 82, 232, 0.06);
+    }
+
+    .container {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md), var(--shadow-sm), var(--shadow-inner);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 26px 24px 24px;
+      background: linear-gradient(135deg, #5b52e8 0%, #8b7ff0 100%);
+      color: #fff;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 3.5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      opacity: 0.94;
+    }
+
+    .content {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--title);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: var(--text);
+    }
+
+    .field small {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus,
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      border-color: rgba(91, 82, 232, 0.45);
+      box-shadow: 0 0 0 4px rgba(91, 82, 232, 0.12);
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease;
+    }
+
+    .checkbox-item:hover {
+      border-color: rgba(91, 82, 232, 0.2);
+    }
+
+    .checkbox-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-item label {
+      margin: 0;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .result-box {
+      background: linear-gradient(165deg, var(--accent-tint) 0%, var(--accent-soft) 100%);
+      border: 1px solid rgba(91, 82, 232, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .result-box h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--title);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(91, 82, 232, 0.22);
+      font-size: 0.9375rem;
+    }
+
+    .summary-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-row strong {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .total {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #8b7ff0);
+      box-shadow: 0 8px 24px rgba(91, 82, 232, 0.25);
+    }
+
+    .total .label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
+
+    .total .price {
+      font-size: clamp(1.65rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(91, 82, 232, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--title);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <a class="back" href="./index.html">← На главную</a>
+
+    <div class="container">
+      <div class="header">
+        <h1>Калькулятор стоимости фотосессии</h1>
+        <p>Выберите пакет и дополнительные услуги — итоговая стоимость в рублях рассчитается автоматически.</p>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <h2>Параметры съёмки</h2>
+
+          <div class="field">
+            <label for="package">Пакет фотосессии</label>
+            <select id="package">
+              <option value="3000">Эконом — 3&nbsp;000 ₽</option>
+              <option value="5000">Стандарт — 5&nbsp;000 ₽</option>
+              <option value="8000">Премиум — 8&nbsp;000 ₽</option>
+            </select>
+            <small>
+              Эконом — базовая съёмка.<br />
+              Стандарт — больше времени и фото.<br />
+              Премиум — расширенный пакет услуг.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="hours">Длительность съёмки (часы)</label>
+            <input type="number" id="hours" min="1" max="12" value="1" />
+            <small>В базовую цену включён 1 час. Каждый дополнительный час — 1&nbsp;500 ₽.</small>
+          </div>
+
+          <div class="field">
+            <label for="extraPhotos">Дополнительные фото в ретуши (шт.)</label>
+            <input type="number" id="extraPhotos" min="0" value="0" />
+            <small>Стоимость одного дополнительного обработанного фото — 300 ₽.</small>
+          </div>
+
+          <div class="field">
+            <label for="promo">Промокод</label>
+            <input type="text" id="promo" placeholder="Например: PHOTO10" autocomplete="off" />
+            <small>Рабочий промокод: <strong>PHOTO10</strong> — скидка 10&nbsp;%.</small>
+          </div>
+
+          <div class="field">
+            <label>Дополнительные услуги</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="makeup" />
+                <label for="makeup">Визажист — +1&nbsp;500 ₽</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="studio" />
+                <label for="studio">Аренда студии — +2&nbsp;000 ₽</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="travel" />
+                <label for="travel">Выезд за город — +1&nbsp;000 ₽</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="urgent" />
+                <label for="urgent">Срочная обработка — +2&nbsp;500 ₽</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Расчёт стоимости</h2>
+
+          <div class="result-box">
+            <h3>Детализация</h3>
+
+            <div class="summary-row">
+              <span>Базовый пакет</span>
+              <strong id="packagePrice">3&nbsp;000 ₽</strong>
+            </div>
+            <div class="summary-row">
+              <span>Доп. часы</span>
+              <strong id="hoursPrice">0 ₽</strong>
+            </div>
+            <div class="summary-row">
+              <span>Доп. фото</span>
+              <strong id="photosPrice">0 ₽</strong>
+            </div>
+            <div class="summary-row">
+              <span>Доп. услуги</span>
+              <strong id="servicesPrice">0 ₽</strong>
+            </div>
+            <div class="summary-row">
+              <span>Скидка</span>
+              <strong id="discountPrice">0 ₽</strong>
+            </div>
+
+            <div class="total">
+              <span class="label">Итоговая стоимость</span>
+              <div class="price" id="totalPrice">3&nbsp;000 ₽</div>
+            </div>
+
+            <div class="buttons">
+              <button id="recalculateBtn" class="btn-primary" type="button">Пересчитать</button>
+              <button id="resetBtn" class="btn-secondary" type="button">Сбросить</button>
+            </div>
+
+            <p class="note">Итог обновляется при изменении полей. Цены и промокод можно изменить в скрипте на этой странице.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const EXTRA_HOUR_PRICE = 1500;
+      const EXTRA_PHOTO_PRICE = 300;
+      const MAKEUP_PRICE = 1500;
+      const STUDIO_PRICE = 2000;
+      const TRAVEL_PRICE = 1000;
+      const URGENT_PRICE = 2500;
+      const PROMO_CODE = "PHOTO10";
+      const PROMO_DISCOUNT_PERCENT = 10;
+
+      function formatPrice(value) {
+        return (
+          Math.round(value).toLocaleString("ru-RU", {
+            maximumFractionDigits: 0,
+          }) + " ₽"
+        );
+      }
+
+      function calculatePrice() {
+        const packagePrice = Number(document.getElementById("package").value);
+
+        let hours = Number(document.getElementById("hours").value);
+        if (hours < 1 || Number.isNaN(hours)) {
+          hours = 1;
+          document.getElementById("hours").value = 1;
+        }
+
+        const extraHours = Math.max(0, hours - 1);
+        const hoursPrice = extraHours * EXTRA_HOUR_PRICE;
+
+        let extraPhotos = Number(document.getElementById("extraPhotos").value);
+        if (extraPhotos < 0 || Number.isNaN(extraPhotos)) {
+          extraPhotos = 0;
+          document.getElementById("extraPhotos").value = 0;
+        }
+        const photosPrice = extraPhotos * EXTRA_PHOTO_PRICE;
+
+        let servicesPrice = 0;
+        if (document.getElementById("makeup").checked) servicesPrice += MAKEUP_PRICE;
+        if (document.getElementById("studio").checked) servicesPrice += STUDIO_PRICE;
+        if (document.getElementById("travel").checked) servicesPrice += TRAVEL_PRICE;
+        if (document.getElementById("urgent").checked) servicesPrice += URGENT_PRICE;
+
+        const subtotal = packagePrice + hoursPrice + photosPrice + servicesPrice;
+        const promoInput = document.getElementById("promo").value.trim().toUpperCase();
+        let discount = 0;
+        if (promoInput === PROMO_CODE) {
+          discount = subtotal * (PROMO_DISCOUNT_PERCENT / 100);
+        }
+        const total = subtotal - discount;
+
+        document.getElementById("packagePrice").textContent = formatPrice(packagePrice);
+        document.getElementById("hoursPrice").textContent = formatPrice(hoursPrice);
+        document.getElementById("photosPrice").textContent = formatPrice(photosPrice);
+        document.getElementById("servicesPrice").textContent = formatPrice(servicesPrice);
+        document.getElementById("discountPrice").textContent = discount > 0 ? "−" + formatPrice(discount) : formatPrice(0);
+        document.getElementById("totalPrice").textContent = formatPrice(total);
+      }
+
+      function resetCalculator() {
+        document.getElementById("package").value = "3000";
+        document.getElementById("hours").value = 1;
+        document.getElementById("extraPhotos").value = 0;
+        document.getElementById("promo").value = "";
+        document.getElementById("makeup").checked = false;
+        document.getElementById("studio").checked = false;
+        document.getElementById("travel").checked = false;
+        document.getElementById("urgent").checked = false;
+        calculatePrice();
+      }
+
+      function init() {
+        document.getElementById("package").addEventListener("change", calculatePrice);
+        document.getElementById("hours").addEventListener("input", calculatePrice);
+        document.getElementById("extraPhotos").addEventListener("input", calculatePrice);
+        document.getElementById("promo").addEventListener("input", calculatePrice);
+        document.getElementById("makeup").addEventListener("change", calculatePrice);
+        document.getElementById("studio").addEventListener("change", calculatePrice);
+        document.getElementById("travel").addEventListener("change", calculatePrice);
+        document.getElementById("urgent").addEventListener("change", calculatePrice);
+        document.getElementById("recalculateBtn").addEventListener("click", calculatePrice);
+        document.getElementById("resetBtn").addEventListener("click", resetCalculator);
+        calculatePrice();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

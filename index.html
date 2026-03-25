@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор фотосессии</title>
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --bg-accent: #eef0f7;
+      --surface: #ffffff;
+      --surface-soft: #fafbfe;
+      --border: rgba(30, 32, 52, 0.08);
+      --text: #1a1c2e;
+      --text-muted: #5c6077;
+      --accent: #5b52e8;
+      --accent-soft: #edeafd;
+      --accent-hover: #4a42d4;
+      --shadow-sm: 0 2px 8px rgba(24, 26, 48, 0.06);
+      --shadow-md: 0 8px 28px rgba(24, 26, 48, 0.08);
+      --shadow-lg: 0 20px 50px rgba(91, 82, 232, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 12% -8%, rgba(91, 82, 232, 0.11), transparent 55%),
+        radial-gradient(700px 420px at 92% 0%, rgba(124, 108, 232, 0.09), transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-accent) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 40px;
+    }
+
+    .inner {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .intro h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .intro p {
+      margin: 0 auto;
+      max-width: 32em;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .card-wrap {
+      padding: 1px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(91, 82, 232, 0.35), rgba(124, 108, 232, 0.12));
+      box-shadow: var(--shadow-md), var(--shadow-sm);
+    }
+
+    .card-link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(165deg, var(--surface-soft) 0%, var(--surface) 48%);
+      border-radius: calc(var(--radius-lg) - 1px);
+      padding: 24px 24px 22px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-link:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .card-link:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(91, 82, 232, 0.22), var(--shadow-lg);
+    }
+
+    .kicker {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .card-link h2 {
+      margin: 0 0 10px;
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .card-link p {
+      margin: 0 0 22px;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #8b7ff0);
+      box-shadow: 0 6px 20px rgba(91, 82, 232, 0.28);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-link:hover .cta {
+      background: linear-gradient(135deg, var(--accent-hover), #7a6ee8);
+      box-shadow: 0 8px 24px rgba(91, 82, 232, 0.32);
+    }
+
+    .cta span {
+      transition: transform 0.2s ease;
+    }
+
+    .card-link:hover .cta span {
+      transform: translateX(4px);
+    }
+
+    .footnote {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="inner">
+      <header class="intro">
+        <h1>Добро пожаловать</h1>
+        <p>Оцените стоимость фотосессии за пару шагов — пакеты, услуги и промокод учитываются автоматически.</p>
+      </header>
+
+      <div class="card-wrap">
+        <a class="card-link" href="./calculator.html">
+          <span class="kicker">Расчёт стоимости</span>
+          <h2>Калькулятор фотосессии</h2>
+          <p>Укажите параметры съёмки и получите итог в рублях с понятной детализацией.</p>
+          <span class="cta">
+            Открыть калькулятор
+            <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      </div>
+
+      <p class="footnote">Все суммы отображаются в ₽</p>
+    </div>
+  </main>
+</body>
+</html>
